@@ -9,6 +9,19 @@
     scroll-behavior: smooth;
   }
 
+  /* Accessibility mode (Feature 1): applied when the client enables it.
+     Font scaling is set inline on <html> (font-size %); line spacing reads
+     the --rv-line-spacing custom property set by AccessibilityContext. */
+  html.rv-a11y body {
+    line-height: var(--rv-line-spacing, 1.5);
+  }
+  html.rv-a11y p,
+  html.rv-a11y li,
+  html.rv-a11y label,
+  html.rv-a11y span {
+    line-height: var(--rv-line-spacing, 1.5);
+  }
+
   body {
     @apply bg-white text-black;
     font-family: 'Inter', 'system-ui', sans-serif;

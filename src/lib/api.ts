@@ -120,6 +120,10 @@ export const clientAPI = {
   deleteDocument: (id: string, docId: string) =>
     api.delete(`/clients/${id}/documents/${docId}`),
   getTherapyTimeline: (id: string) => api.get(`/clients/${id}/timeline`),
+  // Accessibility mode (Feature 1)
+  getAccessibility: () => api.get('/clients/me/accessibility'),
+  updateAccessibility: (data: any, clientId?: string) =>
+    api.put('/clients/me/accessibility', data, { params: clientId ? { clientId } : undefined }),
 };
 
 export const sessionAPI = {
@@ -314,6 +318,27 @@ export const familyCoachingAPI = {
 
 export const notificationsAPI = {
   getAll: () => api.get('/notifications'),
+};
+
+// Speech assessment (Feature 2) + AI phonetic analysis (Feature 3)
+export const speechAPI = {
+  aiStatus: () => api.get('/speech/ai-status'),
+  listTargets: (params?: { language?: string; category?: string }) =>
+    api.get('/speech/targets', { params }),
+  createTarget: (formData: FormData) =>
+    api.post('/speech/targets', formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
+  listSamples: (clientId?: string) =>
+    api.get('/speech/samples', { params: clientId ? { clientId } : undefined }),
+  createSample: (formData: FormData) =>
+    api.post('/speech/samples', formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
+  getSample: (id: string) => api.get(`/speech/samples/${id}`),
+  scoreSample: (id: string, data: any) => api.post(`/speech/samples/${id}/score`, data),
+  requestAiDraft: (id: string) => api.post(`/speech/samples/${id}/ai-draft`),
+  attachTargets: (id: string, targetIds: string[]) =>
+    api.post(`/speech/samples/${id}/targets`, { targetIds }),
+  addCollaborator: (id: string, data: { userId: string; role?: string }) =>
+    api.post(`/speech/samples/${id}/collaborators`, data),
+  deleteSample: (id: string) => api.delete(`/speech/samples/${id}`),
 };
 
 export const healthCheck = () => api.get('/health');

@@ -7,6 +7,10 @@ import { useAuth } from '@/contexts/AuthContext'
 import { sessionAPI } from '@/lib/api'
 import SessionTimer from '@/components/SessionTimer'
 import PostSessionWrapUp from '@/components/PostSessionWrapUp'
+import { useAccessibility } from '@/contexts/AccessibilityContext'
+import ReadAloudButton from '@/components/ReadAloudButton'
+import ResponseOptions from '@/components/ResponseOptions'
+import SymbolBoard from '@/components/SymbolBoard'
 
 declare global {
   interface Window {
@@ -89,6 +93,29 @@ function VideoCallContent() {
   const [connectionStatus, setConnectionStatus] = useState<'connecting' | 'connected' | 'disconnected'>('connecting')
   const [showWrapUp, setShowWrapUp] = useState(false)
   const [timeUpBanner, setTimeUpBanner] = useState<null | 'warning' | 'overtime'>(null)
+
+  // Accessibility mode (Feature 1) in-call wiring.
+  const { settings } = useAccessibility()
+  const [clientResponses, setClientResponses] = useState<{ id: string; speaker: string; text: string; time: number }[]>([])
+
+  const captionTextClass = settings.enabled
+    ? ({ small: 'text-xs', medium: 'text-sm', large: 'text-base', xlarge: 'text-lg' } as const)[settings.captions.size]
+    : 'text-sm'
+
+  // Broadcast a client's accessibility response (yes/no, visual choice, symbol)
+  // to the clinician over the Jitsi data channel.
+  const sendClientResponse = useCallback((text: string) => {
+    const myName = user ? `${user.firstName} ${user.lastName}`.trim() : 'Client'
+    const id = `resp-${Date.now()}`
+    if (jitsiApiRef.current) {
+      jitsiApiRef.current.executeCommand(
+        'sendEndpointTextMessage',
+        '',
+        JSON.stringify({ type: 'client_response', id, speaker: myName, text })
+      )
+    }
+    setClientResponses(prev => [...prev, { id, speaker: 'You', text, time: Date.now() }].slice(-30))
+  }, [user])
 
   // Keep captions ref in sync
   useEffect(() => {
@@ -360,10 +387,19 @@ function VideoCallContent() {
 
     // Handle incoming messages from other participants
     api.addListener('endpointTextMessageReceived', (event: any) => {
-      if (!translationEnabled) return
-
       try {
         const data = JSON.parse(event.data.text)
+        // Client accessibility responses arrive regardless of translation state.
+        if (data.type === 'client_response') {
+          setClientResponses(prev => [...prev, {
+            id: data.id || `resp-${Date.now()}`,
+            speaker: data.speaker || 'Client',
+            text: data.text,
+            time: Date.now(),
+          }].slice(-30))
+          return
+        }
+        if (!translationEnabled) return
         if (data.type === 'caption') {
           // We received a caption from another user
           setCaptions(prev => {
@@ -643,6 +679,37 @@ function VideoCallContent() {
                 </div>
               </div>
 
+              {/* Accessibility (Feature 1): client response panel */}
+              {settings.enabled && user?.role === 'client' && settings.responseMode !== 'standard' && (
+                <div className="p-3 border-b border-white/10 flex-shrink-0">
+                  <p className="text-white/50 text-xs mb-2">Quick response</p>
+                  <ResponseOptions
+                    mode={settings.responseMode === 'visual' ? 'visual' : 'yesno'}
+                    onRespond={(c) => sendClientResponse(c.label)}
+                  />
+                </div>
+              )}
+              {settings.enabled && user?.role === 'client' && settings.symbolBoard.enabled && (
+                <div className="p-3 border-b border-white/10 flex-shrink-0 max-h-72 overflow-y-auto">
+                  <p className="text-white/50 text-xs mb-2">Communication board</p>
+                  <SymbolBoard onSelect={(c) => sendClientResponse(c.say || c.label)} />
+                </div>
+              )}
+              {/* Accessibility: clinician sees client responses */}
+              {user?.role === 'therapist' && clientResponses.length > 0 && (
+                <div className="p-3 border-b border-white/10 flex-shrink-0">
+                  <p className="text-white/50 text-xs mb-2">Client responses</p>
+                  <div className="space-y-1.5 max-h-40 overflow-y-auto">
+                    {clientResponses.slice().reverse().map(r => (
+                      <div key={r.id} className="flex items-center justify-between rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-3 py-1.5">
+                        <span className="text-emerald-200 text-sm font-medium">{r.text}</span>
+                        <span className="text-white/30 text-[10px]">{new Date(r.time).toLocaleTimeString()}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Captions Feed */}
               <div ref={scrollRef} className="flex-1 overflow-y-auto p-3 space-y-3 scroll-smooth">
                 {captions.length === 0 ? (
@@ -666,13 +733,22 @@ function VideoCallContent() {
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-indigo-400 text-xs font-medium">{caption.speaker}</span>
-                        {!caption.isFinal && (
-                          <span className="flex gap-0.5">
-                            {[0, 1, 2].map(i => (
-                              <span key={i} className="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-bounce" style={{ animationDelay: `${i * 0.15}s` }} />
-                            ))}
-                          </span>
-                        )}
+                        <span className="flex items-center gap-1">
+                          {settings.enabled && settings.textToSpeech && caption.isFinal && (
+                            <ReadAloudButton
+                              text={caption.translated || caption.original}
+                              lang={caption.translated ? targetLanguage : ((caption as any).sourceLang || sourceLanguage)}
+                              className="inline-flex items-center justify-center rounded-full p-1 text-indigo-300 hover:bg-white/10"
+                            />
+                          )}
+                          {!caption.isFinal && (
+                            <span className="flex gap-0.5">
+                              {[0, 1, 2].map(i => (
+                                <span key={i} className="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-bounce" style={{ animationDelay: `${i * 0.15}s` }} />
+                              ))}
+                            </span>
+                          )}
+                        </span>
                       </div>
                       {/* Original */}
                       <p className="text-white/60 text-xs italic border-l-2 border-white/20 pl-2">
@@ -680,7 +756,7 @@ function VideoCallContent() {
                       </p>
                       {/* Translated */}
                       {caption.isFinal && (
-                        <div className="text-white text-sm font-medium">
+                        <div className={`text-white font-medium ${captionTextClass}`}>
                           {caption.isTranslating ? (
                             <span className="text-white/30 text-xs">Translating...</span>
                           ) : caption.translated ? (

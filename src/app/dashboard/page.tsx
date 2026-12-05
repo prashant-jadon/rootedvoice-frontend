@@ -17,7 +17,8 @@ import {
   Star,
   MessageCircle,
   FileText,
-  BarChart3
+  BarChart3,
+  Mic
 } from 'lucide-react'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
@@ -619,6 +620,13 @@ export default function DashboardPage() {
                           <FileText className="w-4 h-4 text-purple-600" />
                         </div>
                         <span className="text-sm font-medium text-black">Upload Resource</span>
+                      </Link>
+
+                      <Link href="/speech-assessment" className="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 transition-colors">
+                        <div className="w-8 h-8 bg-teal-100 rounded-full flex items-center justify-center">
+                          <Mic className="w-4 h-4 text-teal-600" />
+                        </div>
+                        <span className="text-sm font-medium text-black">Speech Assessment</span>
                       </Link>
 
                       <Link href="/sessions" className="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 transition-colors">
