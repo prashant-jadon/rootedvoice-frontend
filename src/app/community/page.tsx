@@ -142,6 +142,13 @@ export default function CommunityPage() {
 
   const upcomingTraining = [
     {
+      title: 'Using Clinician-Supervised AI Phonetic Analysis & Accessibility Tools',
+      date: 'Jan 18, 2026',
+      time: '12:00 PM EST',
+      instructor: 'Rooted Voices Clinical Team',
+      attendees: 38
+    },
+    {
       title: 'Advanced AAC Strategies',
       date: 'Jan 25, 2026',
       time: '2:00 PM EST',

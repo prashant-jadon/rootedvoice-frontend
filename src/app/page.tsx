@@ -3,7 +3,8 @@
 import { motion, useScroll, useTransform } from 'framer-motion'
 import {
   ArrowRight, Play, Users, Calendar, Shield, Star, CheckCircle,
-  Video, FileText, CreditCard, Menu, X, Heart, Mic, Brain, ChevronRight
+  Video, FileText, CreditCard, Menu, X, Heart, Mic, Brain, ChevronRight,
+  Accessibility, Volume2, TrendingUp
 } from 'lucide-react'
 import Link from 'next/link'
 import { useState, useEffect, useRef } from 'react'
@@ -206,7 +207,10 @@ export default function LandingPage() {
     { icon: <FileText className="w-5 h-5" />, title: 'Personalized Resources', description: 'Access materials, tools, and guidance tailored to support your progress beyond each session' },
     { icon: <CreditCard className="w-5 h-5" />, title: 'Simple, Transparent Billing', description: 'Clear, secure payments with no surprises, no confusion, and no added stress' },
     { icon: <Shield className="w-5 h-5" />, title: 'Safe and Protected Care', description: 'Your information and sessions are handled with the highest standard of privacy, security, and care' },
-    { icon: <Users className="w-5 h-5" />, title: 'Ongoing Support and Connection', description: 'Stay connected with your therapist and track your growth every step of the way' }
+    { icon: <Users className="w-5 h-5" />, title: 'Ongoing Support and Connection', description: 'Stay connected with your therapist and track your growth every step of the way' },
+    { icon: <Accessibility className="w-5 h-5" />, title: 'Built for Every Ability', description: 'Personalized accessibility settings — adjustable text size and spacing, captions, simplified language, and yes/no, visual, and symbol-board response modes — so every client can take part fully' },
+    { icon: <Volume2 className="w-5 h-5" />, title: 'Read-Aloud in Your Language', description: 'Multilingual text-to-speech reads prompts and content aloud, with on-screen captions you can resize and replay during live sessions' },
+    { icon: <TrendingUp className="w-5 h-5" />, title: 'Clinician-Guided Speech Assessment', description: 'Securely captured speech samples with clinician-supervised, AI-assisted phonetic analysis and clear progress charts that show growth across sessions' }
   ]
 
   return (

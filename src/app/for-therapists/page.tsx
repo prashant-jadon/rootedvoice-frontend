@@ -20,7 +20,8 @@ import {
   Calendar,
   MessageCircle,
   Video,
-  Star
+  Star,
+  Mic
 } from 'lucide-react'
 import Link from 'next/link'
 import Header from '@/components/Header'
@@ -272,6 +273,12 @@ export default function ForTherapistsPage() {
                   desc: 'Understand how your practice is evolving — without the guesswork.',
                   bullets: ['Session and progress tracking', 'Clear visibility into your caseload', 'Simple, meaningful performance insights'],
                   icon: <BarChart3 className="w-6 h-6" />
+                },
+                {
+                  title: 'Clinical Assessment Tools',
+                  desc: 'Everything you need to assess, document, and support diverse clients — with your clinical judgment always in the lead.',
+                  bullets: ['Clinician-supervised, AI-assisted phonetic analysis (advisory only — you score)', 'Securely stored, consent-based speech samples', 'Progress charts across sessions', 'Built-in client accessibility & multilingual read-aloud support'],
+                  icon: <Mic className="w-6 h-6" />
                 }
               ].map((card, i) => (
                 <motion.div

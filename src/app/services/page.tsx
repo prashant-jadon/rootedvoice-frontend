@@ -295,6 +295,56 @@ export default function ServicesPage() {
           </div>
         </motion.div>
 
+        {/* Technology & Accessibility Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="mt-20 bg-white rounded-2xl premium-shadow p-8"
+        >
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-black mb-6">Technology That Supports Your Care</h2>
+            <p className="max-w-3xl mx-auto text-lg text-gray-600">
+              Our platform is built so every client can take part fully — with tools that make sessions accessible, measurable, and tailored to how you communicate best.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+            {[
+              {
+                icon: <Heart className="w-6 h-6" />,
+                title: 'Individualized Accessibility',
+                description: 'Personal settings for each client — adjustable text size and line spacing, captions, simplified language, and yes/no, visual, or symbol-board response modes — saved to your profile and applied automatically.'
+              },
+              {
+                icon: <Globe className="w-6 h-6" />,
+                title: 'Multilingual Text-to-Speech',
+                description: 'Prompts and on-screen content can be read aloud in multiple languages, with resizable, replayable captions during live sessions.'
+              },
+              {
+                icon: <Shield className="w-6 h-6" />,
+                title: 'Secure Speech Sample Storage',
+                description: 'Speech recordings are captured with consent and stored in private, encrypted storage — accessible only to your care team.'
+              },
+              {
+                icon: <Target className="w-6 h-6" />,
+                title: 'Clinician-Supervised AI Phonetic Analysis',
+                description: 'AI-assisted pronunciation analysis supports your clinician with detailed insights — but your clinician’s professional judgment always leads. Progress charts show growth across sessions.'
+              }
+            ].map((feature, index) => (
+              <div key={index} className="flex items-start space-x-4 bg-gray-50 rounded-xl p-6">
+                <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center text-black flex-shrink-0">
+                  {feature.icon}
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold text-black mb-2">{feature.title}</h3>
+                  <p className="text-gray-600 text-sm leading-relaxed">{feature.description}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </motion.div>
+
         {/* CTA Section */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
