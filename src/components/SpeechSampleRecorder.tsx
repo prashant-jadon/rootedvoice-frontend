@@ -6,6 +6,7 @@ import {
   RecordingResult,
   recorderSupported,
   fileExtForMime,
+  transcodeToWav,
 } from '@/lib/audioRecorder'
 import { speechAPI } from '@/lib/api'
 import type { SpeechTarget } from '@/lib/speechTypes'
@@ -101,8 +102,12 @@ export default function SpeechSampleRecorder({
     setError('')
     try {
       const form = new FormData()
-      const ext = fileExtForMime(result.mimeType)
-      form.append('speechSample', result.blob, `sample${ext}`)
+      // Transcode to 16 kHz mono WAV so the Azure pronunciation endpoint can
+      // read it (Azure rejects WebM/Opus). Falls back to the original blob if
+      // conversion isn't supported — AI analysis then degrades gracefully.
+      const audio = await transcodeToWav(result.blob, result.mimeType)
+      const ext = fileExtForMime(audio.mimeType)
+      form.append('speechSample', audio.blob, `sample${ext}`)
       form.append('clientId', clientId)
       if (sessionId) form.append('sessionId', sessionId)
       form.append('language', language)
